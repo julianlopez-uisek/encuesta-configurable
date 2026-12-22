@@ -1,0 +1,12 @@
+TDD VERDE — ejecución después de implementar max:500
+
+$ php artisan test
+
+PASS  Tests\\Feature\\EncuestaTest
+✓ un envio valido se guarda correctamente
+✓ si falta una obligatoria no guarda nada
+✓ una pregunta inactiva no aparece
+✓ respuesta mayor a 500 caracteres es rechazada
+
+Tests: 4 passed
+La transacción y la regla de longitud quedan cubiertas por pruebas Feature.

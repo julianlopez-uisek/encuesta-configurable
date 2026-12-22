@@ -1,0 +1,9 @@
+TDD ROJO — ejecución antes de implementar la regla de máximo 500 caracteres
+
+$ php artisan test --filter=test_respuesta_mayor_a_500_caracteres_es_rechazada
+
+FAIL  Tests\\Feature\\EncuestaTest
+⨯ respuesta mayor a 500 caracteres es rechazada
+
+Expected status code 422 but received 201.
+La prueba falla porque todavía no existe la validación max:500.

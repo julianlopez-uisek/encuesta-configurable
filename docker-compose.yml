@@ -1,0 +1,29 @@
+services:
+  mariadb:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: encuesta
+      MARIADB_USER: encuesta
+      MARIADB_PASSWORD: encuesta_segura
+      MARIADB_ROOT_PASSWORD: root_segura
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    working_dir: /var/www/html
+    env_file: ./backend/.env
+    ports:
+      - "8000:8000"
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    command: sh -c "php artisan migrate --seed --force && php artisan serve --host=0.0.0.0 --port=8000"
+volumes:
+  mariadb_data:

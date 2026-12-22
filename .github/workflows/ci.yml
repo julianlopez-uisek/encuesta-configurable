@@ -1,0 +1,35 @@
+name: CI/CD
+on:
+  push:
+  pull_request:
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_sqlite
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist
+      - run: cp .env.example .env
+      - run: php artisan key:generate
+      - run: php artisan test
+  cd:
+    needs: tests
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t encuesta:${{ github.sha }} ./backend
+      - name: Export image
+        run: docker save encuesta:${{ github.sha }} -o encuesta-${{ github.sha }}.tar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: encuesta-image-${{ github.sha }}
+          path: encuesta-${{ github.sha }}.tar

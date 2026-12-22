@@ -1,0 +1,24 @@
+# Comandos para probar y subir desde un PC con Docker Desktop
+
+cd C:\proyectos\encuesta
+git checkout main
+git pull --rebase
+powershell -ExecutionPolicy Bypass -File .\preparar.ps1
+docker compose ps
+npm install
+npm run dev
+
+# Persistencia
+docker compose exec backend php artisan migrate --seed
+docker compose down
+docker compose up -d
+docker compose exec backend php artisan tinker --execute="echo App\\Models\\Envio::count();"
+
+# Pruebas
+docker compose exec backend php artisan test
+
+# GitHub (reemplazar URL)
+git remote add origin https://github.com/USUARIO/encuesta-configurable.git
+git push -u origin main
+git checkout -b mejora-encuesta
+git push -u origin mejora-encuesta
